@@ -1,0 +1,28 @@
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2C4A8C"
+backgroundColor = "#E9F5FD"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1D2244"
+linkColor = "#1D2244"
+borderColor = "#A9B7CF"
+showWidgetBorder = true
+baseRadius = "14px"
+font = "Jakarta, sans-serif"
+headingFont = "Jersey, Jakarta, sans-serif"
+
+[[theme.fontFaces]]
+family = "Jakarta"
+url = "app/static/PlusJakartaSans.woff2"
+weight = "200 800"
+
+[[theme.fontFaces]]
+family = "Jersey"
+url = "app/static/Jersey15.woff2"
+weight = "400"
