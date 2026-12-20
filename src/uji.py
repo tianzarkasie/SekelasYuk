@@ -1,9 +1,9 @@
 """Uji kedua fitur pada data acak.
 
 Jalankan: python -m src.uji
-Hasilnya disimpan ke data/hasil_uji.json dan ditampilkan di halaman Uji algoritma.
+Hasilnya disimpan ke src/hasil_uji.py dan ditampilkan di halaman Uji algoritma.
 """
-import json
+import pprint
 import random
 
 from src.data import KURIKULUM, beri_kode, jadi_kelas
@@ -24,7 +24,7 @@ def mahasiswa_acak(rng, kelas):
     """Tiga orang. Masing-masing mengambil 5 matkul dari semester campuran."""
     matkul = sorted({k.matkul for k in kelas})
     bersama = rng.sample(matkul, 7)
-    return {n: rng.sample(bersama, 5) for n in ("Ani", "Budi", "Citra")}
+    return {n: rng.sample(bersama, 5) for n in ("Tian", "Tisna", "Cepe")}
 
 
 def uji_susun(n=200, benih=2026):
@@ -73,6 +73,7 @@ def uji_cari(n=200, benih=2026):
 
 if __name__ == "__main__":
     hasil = dict(susun=uji_susun(), cari=uji_cari())
-    with open("data/hasil_uji.json", "w", encoding="utf-8") as f:
-        json.dump(hasil, f, indent=2)
-    print(json.dumps(hasil, indent=2))
+    isi = pprint.pformat(hasil, sort_dicts=False)
+    with open("src/hasil_uji.py", "w", encoding="utf-8") as f:
+        f.write(f'"""Dibuat otomatis oleh python -m src.uji. Jangan diubah manual."""\nHASIL = {isi}\n')
+    print(isi)

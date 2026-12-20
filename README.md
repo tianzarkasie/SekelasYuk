@@ -17,7 +17,7 @@ streamlit run app.py
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
-python -m src.uji       # uji ulang pada data acak, hasilnya masuk ke data/hasil_uji.json
+python -m src.uji       # uji ulang pada data acak, hasilnya masuk ke src/hasil_uji.py
 ```
 
 ## Format data mengajar

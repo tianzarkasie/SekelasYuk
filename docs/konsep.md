@@ -82,7 +82,7 @@ Bedanya dengan Fitur 1, tiap simpul hanya boleh memakai waktu kelas yang memang 
 
 ### Contoh hitungan manual
 
-Ani mengambil KAL, FIS, LOG. Budi mengambil KAL, LOG, SD. Keduanya memilih mode **bareng**, tanpa preferensi lain.
+Tian mengambil KAL, FIS, LOG. Tisna mengambil KAL, LOG, SD. Keduanya memilih mode **bareng**, tanpa preferensi lain.
 
 | Mata kuliah | Kelas yang dibuka |
 |---|---|
@@ -93,10 +93,10 @@ Ani mengambil KAL, FIS, LOG. Budi mengambil KAL, LOG, SD. Keduanya memilih mode 
 
 ```mermaid
 graph LR
-    KAL["KAL (Ani + Budi)"] --- LOG["LOG (Ani + Budi)"]
-    KAL --- FIS["FIS (Ani)"]
+    KAL["KAL (Tian + Tisna)"] --- LOG["LOG (Tian + Tisna)"]
+    KAL --- FIS["FIS (Tian)"]
     LOG --- FIS
-    KAL --- SD["SD (Budi)"]
+    KAL --- SD["SD (Tisna)"]
     LOG --- SD
 ```
 
@@ -107,7 +107,7 @@ graph LR
 | 3 | LOG | 2 | 3 | Selasa sesi 2 (KAL) | Senin sesi 2 |
 | 4 | SD | 2 | 2 | Senin sesi 2 (LOG) | Rabu sesi 1 |
 
-Hasilnya tidak bentrok, dan Ani serta Budi sekelas di KAL dan LOG.
+Hasilnya tidak bentrok, dan Tian serta Tisna sekelas di KAL dan LOG.
 
 Kalau KAL diproses lebih dulu, ia akan mengambil Senin sesi 1 dan FIS jadi tidak kebagian. Itulah alasan mata kuliah dengan pilihan paling sedikit didahulukan.
 

@@ -1,16 +1,13 @@
-import json
-
 import pandas as pd
 import streamlit as st
 
 from src import simpanan, tampilan
+from src.hasil_uji import HASIL as uji
 from src.logic import METODE, coba_semua, penalti
 from src.susun import METODE_SUSUN, batas_bawah, derajat_terbesar, hitung_bentrok, susun
 
 BATAS = 15000
 WARNA = ["#86DE97", "#7CCBF7", "#FFD447"]
-with open("data/hasil_uji.json", encoding="utf-8") as f:
-    uji = json.load(f)
 
 
 def koma(x, digit=1):

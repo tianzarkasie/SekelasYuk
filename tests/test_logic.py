@@ -10,7 +10,7 @@ from src.susun import susun
 from src.uji import data_acak, mahasiswa_acak
 
 # Contoh kecil di docs/konsep.md
-P = {"Ani": ["KAL", "FIS", "LOG"], "Budi": ["KAL", "LOG", "SD"]}
+P = {"Tian": ["KAL", "FIS", "LOG"], "Tisna": ["KAL", "LOG", "SD"]}
 K = [Kelas("KAL", "A", "Senin", 1), Kelas("KAL", "B", "Selasa", 2),
      Kelas("FIS", "A", "Senin", 1),
      Kelas("LOG", "A", "Senin", 2), Kelas("LOG", "B", "Selasa", 2),
@@ -43,13 +43,13 @@ def test_urut_data_bisa_buntu():
 def test_simpul_digabung_atau_dipisah():
     assert len(buat_simpul(P, "bareng")) == 4
     assert len(buat_simpul(P, "terpisah")) == 6
-    assert not bertetangga(Simpul("FIS", ("Ani",)), Simpul("SD", ("Budi",)))
+    assert not bertetangga(Simpul("FIS", ("Tian",)), Simpul("SD", ("Tisna",)))
 
 
 def test_fleksibel_memecah_kalau_buntu():
     kelas = [Kelas("X", "A", "Senin", 1), Kelas("X", "B", "Senin", 2),
              Kelas("Y", "A", "Senin", 1), Kelas("Z", "A", "Senin", 2)]
-    orang = {"Ani": ["X", "Y"], "Budi": ["X", "Z"]}
+    orang = {"Tian": ["X", "Y"], "Tisna": ["X", "Z"]}
     assert not greedy(orang, kelas, "bareng").berhasil
     h = greedy(orang, kelas, "fleksibel")
     assert h.berhasil and any(l["dipecah"] for l in h.langkah)
@@ -59,12 +59,12 @@ def test_fleksibel_memecah_kalau_buntu():
 def test_kunci_dan_batasan():
     h = greedy(P, K, aturan=Aturan(kunci={"KAL": "B"}))
     assert {s.matkul: k.tipe for s, k in h.pilihan.items()}["KAL"] == "B"
-    h = greedy({"Ani": ["KAL"]}, K, aturan=Aturan(sesi_boleh=(2,), hari_dihindari=("Senin",)))
+    h = greedy({"Tian": ["KAL"]}, K, aturan=Aturan(sesi_boleh=(2,), hari_dihindari=("Senin",)))
     assert [k.slot for k in h.pilihan.values()] == [("Selasa", 2)]
 
 
 def test_penalti():
-    s = lambda m: Simpul(m, ("Ani",))
+    s = lambda m: Simpul(m, ("Tian",))
     pilihan = {s("KAL"): Kelas("KAL", "A", "Senin", 1), s("LOG"): Kelas("LOG", "B", "Senin", 2)}
     assert penalti(pilihan, Aturan(bobot_pagi=1, bobot_jeda=10, bobot_libur=100, bobot_paket=1000)) == 1111
 
@@ -72,7 +72,7 @@ def test_penalti():
 def test_mahasiswa_mengulang_di_data_contoh():
     kelas = jadi_kelas(susun(baca_mengajar("data/mengajar.csv")).pilihan)
     orang = baca_peserta("data/peserta.csv")
-    assert "Kalkulus 1" in orang["Budi"] and "Matematika Diskrit" in orang["Budi"]
+    assert "Kalkulus 1" in orang["Tisna"] and "Matematika Diskrit" in orang["Tisna"]
     for mode in ("bareng", "fleksibel", "terpisah"):
         h = greedy(orang, kelas, mode)
         assert h.berhasil

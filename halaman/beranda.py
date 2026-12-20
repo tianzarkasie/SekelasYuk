@@ -32,7 +32,7 @@ st.header("Contohnya begini")
 tampilan.balon(
     f"Tata usaha punya {len(mengajar)} kelas dari {len({a.dosen for a in mengajar})} dosen. "
     f"Setelah disusun, ada <b>{hitung_bentrok(jadwal.pilihan)} bentrok</b>. "
-    "Lalu Budi dari semester 3 mengulang Kalkulus 1, dan ingin tetap sekelas dengan Ani dan Citra. "
+    "Lalu Tisna dari semester 3 mengulang Kalkulus 1, dan ingin tetap sekelas dengan Tian dan Cepe. "
     "Tiket berwarna adalah kelas yang disarankan.")
 with st.container(border=True, key="kartu_contoh"):
     tampilan.papan(kelas, hasil)
