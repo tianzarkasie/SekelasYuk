@@ -126,8 +126,8 @@ def baca_peserta(path):
     return peserta
 
 
-def jadi_kelas(pilihan):
+def jadi_kelas(pilihan, ruang=None):
     """Hasil Fitur 1 menjadi daftar kelas untuk Fitur 2."""
-    return sorted((Kelas(a.matkul, a.kelas, h, s, a.dosen, a.semester, a.kode)
+    return sorted((Kelas(a.matkul, a.kelas, h, s, a.dosen, a.semester, a.kode, (ruang or {}).get(a, 0))
                    for a, (h, s) in pilihan.items()),
                   key=lambda k: (k.semester, k.matkul, k.tipe))

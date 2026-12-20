@@ -32,7 +32,7 @@ def isi_awal(sendirian=False):
 def mulai():
     s = st.session_state
     if "simpan" not in s:
-        s.simpan = isi_awal() | dict(tu_metode="derajat_terbesar", tu_hari=list(HARI), tu_ruang=0, lihat="cari")
+        s.simpan = isi_awal() | dict(tu_metode="derajat_terbesar", tu_hari=list(HARI), tu_ruang=6, lihat="cari")
         s.mengajar = s.mengajar_dasar = tabel(baca_csv("data/mengajar.csv"))
         s.data_contoh = True
         s.langkah, s.putar = 0, False
@@ -101,7 +101,7 @@ def jadwal_tu():
     s = st.session_state.simpan
     daftar, masalah = ubah_mengajar(st.session_state.mengajar.to_dict("records"))
     slot = tuple((h, x) for h in HARI if h in s["tu_hari"] for x in SESI)
-    ruang = s["tu_ruang"] or None
+    ruang = s["tu_ruang"]
     return Jadwal(daftar, masalah, susun(daftar, s["tu_metode"], slot, ruang), slot, ruang)
 
 
@@ -121,7 +121,8 @@ class Keadaan:
 
 def keadaan():
     s = st.session_state.simpan
-    kelas = jadi_kelas(jadwal_tu().hasil.pilihan)
+    hasil = jadwal_tu().hasil
+    kelas = jadi_kelas(hasil.pilihan, hasil.ruang)
     ada = {k.matkul for k in kelas}
     nama, peserta = [], {}
     for i in s["orang"]:

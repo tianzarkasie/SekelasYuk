@@ -36,7 +36,8 @@ Aturan paket diperlukan karena mahasiswa semester 1 kelas A mengikuti semua matk
 2. Urutkan simpul dari derajat terbesar (Welsh-Powell).
 3. Untuk tiap simpul, coret slot yang sudah dipakai tetangganya.
 4. Dari slot yang tersisa, pilih yang penaltinya terkecil.
-5. Ulangi sampai semua kelas dapat slot.
+5. Beri ruang yang masih kosong di slot itu, dahulukan ruang yang paling jarang dipakai.
+6. Ulangi sampai semua kelas dapat slot dan ruang.
 
 Di PPT, slot yang dipilih selalu yang paling awal. Kalau begitu, jadwalnya menumpuk di Senin dan Selasa. Karena itu kita memakai penalti supaya:
 
@@ -44,7 +45,7 @@ Di PPT, slot yang dipilih selalu yang paling awal. Kalau begitu, jadwalnya menum
 - kelas A sampai D untuk matkul yang sama ada di jam berbeda, jadi mahasiswa mengulang punya lebih banyak pilihan,
 - kelas tersebar merata selama seminggu.
 
-Ini hanya keinginan, bukan larangan. Yang wajib hanya dosen dan paket.
+Ini hanya keinginan, bukan larangan. Yang wajib hanya dosen, paket, dan ruang.
 
 ### Kenapa jadwalnya dijamin ada?
 
@@ -52,7 +53,9 @@ Satu simpul dengan derajat d hanya bisa dihalangi paling banyak d slot. Jadi gre
 
 Di data contoh (60 kelas, 20 dosen), derajat terbesarnya 7. Artinya paling banyak butuh 8 slot, sedangkan tersedia 20. Jadwalnya **pasti ada**.
 
-Jaminan ini hilang kalau jumlah ruangan dibatasi atau hari kuliahnya dikurangi terlalu banyak. Kalau ada kelas yang tidak kebagian, aplikasi menyebutkan kelasnya.
+**Kalau ruangnya terbatas**, sebagian slot bisa penuh. Dengan 60 kelas dan 6 ruang, saat kelas terakhir ditempatkan paling banyak ada 59 : 6 = 9 slot yang penuh (dibulatkan ke bawah). Jadi satu kelas terhalang paling banyak di 7 + 9 = 16 slot, masih di bawah 20. Jadwalnya tetap **pasti ada**.
+
+Jaminan ini hilang kalau ruang atau hari kuliahnya terlalu sedikit, misalnya hanya 4 ruang. Jadwalnya mungkin tetap ketemu, tapi tidak dijamin. Kalau ada kelas yang tidak kebagian, aplikasi menyebutkan kelasnya.
 
 ## 3. Fitur 2: mencari kelas
 
@@ -132,6 +135,7 @@ Penalti metode utama rata-rata 7% lebih besar daripada yang terbaik. Semua angka
 ## 5. Keterbatasan yang harus bisa kita jelaskan
 
 - **Greedy tidak selalu optimal.** Pilihan yang sudah dikunci tidak ditinjau lagi. Di Fitur 2, hanya 35% yang persis sebagus pilihan terbaik.
+- **Semua ruang dianggap sama.** Kapasitas dan jenis ruang, misalnya lab, tidak diperhitungkan.
 - **SKS diabaikan.** Matkul 4 SKS seharusnya butuh lebih dari satu sesi.
 - **Tidak ada database.** Jadwal dari file yang diunggah hanya terlihat di browser itu dan hilang saat dimuat ulang. Yang dilihat semua orang adalah `data/mengajar.csv`.
 - **Tidak ada login**, jadi halaman tata usaha bisa dibuka siapa saja.
@@ -142,7 +146,7 @@ Penalti metode utama rata-rata 7% lebih besar daripada yang terbaik. Semua angka
 |---|---|
 | Di mana greedy-nya? | Tiap kelas langsung dikunci ke slot terbaik saat itu dan tidak diubah lagi |
 | Kenapa tidak coba semua? | 60 kelas dan 20 slot berarti 20^60 kemungkinan |
-| Kenapa paling banyak 8 slot? | Derajat terbesar 7, ditambah 1 |
+| Kenapa paling banyak 8 slot? | Derajat terbesar 7, ditambah 1, kalau ruangnya tidak dibatasi |
 | Kenapa urutannya penting? | Yang paling banyak konfliknya paling sulit ditempatkan kalau belakangan |
 | Data dosennya asli? | Namanya asli, pembagian mengajarnya karangan |
 

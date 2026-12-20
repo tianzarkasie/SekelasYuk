@@ -120,9 +120,9 @@ with kanan:
     a.page_link("halaman/proses.py", label="Lihat prosesnya", width="stretch")
     keluar = io.StringIO()
     tulis = csv.writer(keluar)
-    tulis.writerow(["nama", "matkul", "kelas", "dosen", "hari", "sesi", "jam"])
+    tulis.writerow(["nama", "matkul", "kelas", "dosen", "hari", "sesi", "jam", "ruang"])
     for n, daftar in per_orang.items():
         for k in daftar:
-            tulis.writerow([n, k.matkul, k.tipe, k.dosen, k.hari, k.sesi, SESI[k.sesi]])
+            tulis.writerow([n, k.matkul, k.tipe, k.dosen, k.hari, k.sesi, SESI[k.sesi], k.ruang])
     b.download_button("Unduh pilihan", keluar.getvalue(), "kelas_pilihan.csv", "text/csv", width="stretch")
 st.caption("Ini hanya saran kelas. Pengisian KRS tetap dilakukan di sistem kampus.")

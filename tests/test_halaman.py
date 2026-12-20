@@ -61,3 +61,20 @@ def test_proses_menyusun_jadwal():
     assert not at.exception
     klik(at, "Lanjut")
     klik(at, "Ke akhir")
+
+
+def test_jadwal_tampil_per_hari():
+    at = buka("susun_jadwal")
+    assert [t.label for t in at.tabs] == ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Per dosen"]
+    at.pills(key="w_tu_hari").set_value(["Senin", "Rabu"]).run()
+    assert not at.exception and [t.label for t in at.tabs] == ["Senin", "Rabu", "Per dosen"]
+    at.pills(key="w_tu_hari").set_value([]).run()     # tidak ada hari sama sekali
+    assert not at.exception
+
+
+def test_filter_jadwal():
+    at = buka("susun_jadwal")
+    at.pills(key="filter_semester").set_value([3]).run()
+    at.pills(key="filter_kelas").set_value(["A", "C"]).run()
+    at.number_input(key="w_tu_ruang").set_value(12).run()
+    assert not at.exception

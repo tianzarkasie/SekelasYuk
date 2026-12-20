@@ -43,6 +43,12 @@ CSS = """<style>
 .sk-tiket span{font-size:.88rem;text-align:right}
 .sk-sel{border-radius:12px;min-height:74px;box-sizing:border-box;padding:8px 10px;background:#EEF4FB}
 .sk-sel.isi{border:3px solid #1D2244;box-shadow:inset 0 -5px 0 rgba(29,34,68,.16)}
+.sk-gulir{padding-bottom:10px}
+.sk-tepi{position:sticky;left:0;z-index:1;background:#fff;display:flex;flex-direction:column;justify-content:center;line-height:1.3}
+.sk-tepi br{display:none}
+.sk-ruas{border-radius:14px;min-height:96px;background:#EEF4FB}
+.sk-kuliah{box-sizing:border-box;min-height:96px;border:3px solid #1D2244;border-radius:14px;box-shadow:inset 0 -4px 0 rgba(29,34,68,.16);padding:9px 12px 12px;line-height:1.3}
+.sk-kuliah span{display:block;font-size:.88rem}
 .sk-sel b{font-family:Jersey,sans-serif;font-size:1.5rem;line-height:1;font-weight:400}
 .sk-wajah{display:flex;gap:2px;margin-top:4px}
 .sk-balon{display:flex;align-items:flex-end;gap:20px}
@@ -137,13 +143,27 @@ def minggu(isi_slot):
          f'grid-template-columns:96px repeat(5,minmax(0,1fr))">{isi}</div></div>')
 
 
-def jadwal_paket(pilihan, paket):
-    minggu({s: (a.kode, f"<small>{escape(a.dosen)}</small>") for a, s in pilihan.items() if a.paket == paket})
+def jadwal_hari(hasil, hari, ruang, semester, tipe):
+    """Jadwal satu hari: baris adalah sesi, kolom adalah ruang. Bisa digeser ke samping."""
+    isi = '<div class="sk-tepi"></div>' + "".join(
+        f'<div class="sk-px" style="font-size:1.5rem">Ruang {r}</div>' for r in range(1, ruang + 1))
+    for sesi, jam in SESI.items():
+        isi += (f'<div class="sk-tepi"><b>Sesi {sesi}</b><br>'
+                f'<span style="font-size:.86rem">{jam.replace("-", "–")}</span></div>')
+        di_ruang = {hasil.ruang[a]: a for a, s in hasil.pilihan.items()
+                    if s == (hari, sesi) and a.semester in semester and a.kelas in tipe}
+        for r in range(1, ruang + 1):
+            a = di_ruang.get(r)
+            isi += '<div class="sk-ruas"></div>' if a is None else (
+                f'<div class="sk-kuliah" style="background:{WARNA_SLOT[(hari, sesi)]}"><b>{escape(a.matkul)}</b>'
+                f"<span>Semester {a.semester}, kelas {escape(a.kelas)}</span><span>{escape(a.dosen)}</span></div>")
+    html(f'<div class="sk-gulir" tabindex="0"><div class="sk-papan" style="min-width:{104 + 214 * ruang}px;'
+         f'grid-template-columns:104px repeat({ruang},minmax(0,1fr))">{isi}</div></div>')
 
 
-def jadwal_dosen(pilihan, dosen):
-    minggu({s: (f"{a.kode} {a.kelas}", f"<small>Semester {a.semester}</small>")
-            for a, s in pilihan.items() if a.dosen == dosen})
+def jadwal_dosen(hasil, dosen):
+    minggu({s: (f"{a.kode} {a.kelas}", f"<small>Semester {a.semester}<br>Ruang {hasil.ruang[a]}</small>")
+            for a, s in hasil.pilihan.items() if a.dosen == dosen})
 
 
 def jadwal(nama, semua_nama, hasil):
@@ -176,7 +196,7 @@ def alasan_orang(nama, hasil):
         if k and nama in l["simpul"].anggota and hasil.pilihan.get(l["simpul"]) == k:
             isi += (f'<div class="sk-alasan"><span class="sk-label" style="background:{WARNA_SLOT[k.slot]}">'
                     f"{escape(k.kode)} {escape(k.tipe)}</span><span><b>{escape(k.matkul)}, {k.hari} sesi {k.sesi}.</b> "
-                    f"{escape(k.dosen)}. "
+                    f"{escape(k.dosen)}{f', ruang {k.ruang}' if k.ruang else ''}. "
                     f"{escape(kalimat_alasan(l))}</span></div>")
     html(isi)
 

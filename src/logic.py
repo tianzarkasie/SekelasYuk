@@ -28,6 +28,7 @@ class Kelas:
     dosen: str = ""
     semester: int = 0
     kode: str = ""
+    ruang: int = 0
 
     @property
     def slot(self):

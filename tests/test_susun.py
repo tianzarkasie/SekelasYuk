@@ -65,6 +65,29 @@ def test_batas_ruangan():
     assert max(slot.count(s) for s in set(slot)) <= 3 and hitung_bentrok(h.pilihan) == 0
 
 
+def test_ruang_tidak_dipakai_ganda():
+    for ruang in (4, 6, 12, None):
+        h = susun(CONTOH, ruang=ruang)
+        assert len({(s, h.ruang[a]) for a, s in h.pilihan.items()}) == len(h.pilihan) == 60
+        assert hitung_bentrok(h.pilihan, h.ruang) == 0
+        assert max(h.ruang.values()) <= (ruang or 60)
+    a, b = Ajar("X", "M1", 1, "A"), Ajar("Y", "M2", 3, "B")
+    assert hitung_bentrok({a: ("Senin", 1), b: ("Senin", 1)}, {a: 1, b: 1}) == 1
+
+
+def test_jaminan_dengan_ruang_terbatas():
+    assert pasti_bisa(CONTOH, ruang=6)
+    rng = random.Random(3)
+    terbukti = 0
+    for _ in range(60):
+        data, ruang = data_acak(rng), rng.randint(3, 9)
+        if pasti_bisa(data, ruang=ruang):
+            terbukti += 1
+            for m in METODE_SUSUN:
+                assert not susun(data, m, ruang=ruang).gagal
+    assert terbukti > 10
+
+
 def test_semester_diisi_otomatis():
     data, masalah = ubah_mengajar([dict(dosen="X", matkul="kalkulus 1", kelas="a")])
     assert not masalah and data[0].semester == 1 and data[0].kelas == "A"

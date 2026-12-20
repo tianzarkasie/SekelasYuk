@@ -63,11 +63,11 @@ def jelaskan_susun(n):
         tampilan.balon(awal + "Semua slot sudah dipakai tetangganya, jadi kelas ini gagal.")
     else:
         tampilan.balon(awal + f"Diajar {tampilan.escape(a.dosen)}. Dari {l['jumlah']} slot yang bisa, "
-                       f"dipilih <b>{x[0]} sesi {x[1]}</b>.")
+                       f"dipilih <b>{x[0]} sesi {x[1]}</b>, di ruang {hasil.ruang[a]}.")
     with st.container(border=True, key="kartu_pilihan"):
         st.subheader("Slot yang bisa dipakai")
         tampilan.kisi_slot(l)
-        st.caption("Tulisan dosen atau paket adalah alasan slot itu ditolak. Di antara yang bisa, dipilih yang "
+        st.caption("Tulisan dosen, paket, atau ruang adalah alasan slot itu ditolak. Di antara yang bisa, dipilih yang "
                    "paling merata.")
 
 
