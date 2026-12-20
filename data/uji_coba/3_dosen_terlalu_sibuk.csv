@@ -1,0 +1,49 @@
+dosen,matkul,semester,kelas
+Prof. Heri Kuswanto,Biologi,1,A
+Prof. Heri Kuswanto,Biologi,1,B
+Prof. Heri Kuswanto,Biologi,1,C
+Prof. Heri Kuswanto,Biologi,1,D
+Prof. Heri Kuswanto,Aljabar Linier,1,A
+Prof. Heri Kuswanto,Aljabar Linier,1,B
+Prof. Heri Kuswanto,Aljabar Linier,1,C
+Prof. Heri Kuswanto,Aljabar Linier,1,D
+Prof. Heri Kuswanto,Statistika Dasar,1,A
+Prof. Heri Kuswanto,Statistika Dasar,1,B
+Prof. Heri Kuswanto,Statistika Dasar,1,C
+Prof. Heri Kuswanto,Statistika Dasar,1,D
+Prof. Heri Kuswanto,Dasar Pemrograman,1,A
+Prof. Heri Kuswanto,Dasar Pemrograman,1,B
+Prof. Heri Kuswanto,Dasar Pemrograman,1,C
+Prof. Heri Kuswanto,Dasar Pemrograman,1,D
+Prof. Heri Kuswanto,Matematika Diskrit,3,A
+Prof. Heri Kuswanto,Matematika Diskrit,3,B
+Prof. Heri Kuswanto,Matematika Diskrit,3,C
+Prof. Heri Kuswanto,Matematika Diskrit,3,D
+Prof. Heri Kuswanto,Teori Statistika II,3,A
+Prof. Heri Kuswanto,Teori Statistika II,3,B
+Muhamad Syukron,Teori Statistika II,3,C
+Kartika Fithriasari,Teori Statistika II,3,D
+Santi Wulan,Data Warehouse,3,A
+Jerry Dwi,Data Warehouse,3,B
+Shofi Andari,Data Warehouse,3,C
+Prof. Mashuri,Data Warehouse,3,D
+Prof. Setiawan,Teknik Sampling dan Data Wrangling,3,A
+Novri Suhermi,Teknik Sampling dan Data Wrangling,3,B
+Irhamah,Teknik Sampling dan Data Wrangling,3,C
+Muhamad Syukron,Teknik Sampling dan Data Wrangling,3,D
+Kartika Fithriasari,Pengolahan Citra dan Suara,5,A
+Santi Wulan,Pengolahan Citra dan Suara,5,B
+Jerry Dwi,Pengolahan Citra dan Suara,5,C
+Shofi Andari,Pengolahan Citra dan Suara,5,D
+Prof. Mashuri,Unsupervised Machine Learning,5,A
+Prof. Setiawan,Unsupervised Machine Learning,5,B
+Novri Suhermi,Unsupervised Machine Learning,5,C
+Irhamah,Unsupervised Machine Learning,5,D
+Muhamad Syukron,Metode Optimasi Metaheuristik,5,A
+Kartika Fithriasari,Metode Optimasi Metaheuristik,5,B
+Santi Wulan,Metode Optimasi Metaheuristik,5,C
+Jerry Dwi,Metode Optimasi Metaheuristik,5,D
+Shofi Andari,Supervised Machine Learning,5,A
+Prof. Mashuri,Supervised Machine Learning,5,B
+Prof. Setiawan,Supervised Machine Learning,5,C
+Novri Suhermi,Supervised Machine Learning,5,D

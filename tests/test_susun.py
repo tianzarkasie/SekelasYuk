@@ -119,3 +119,16 @@ def test_unggah_csv_dan_excel():
 def test_kode_tidak_kembar():
     kode = beri_kode(["Statistika Dasar", "Sains Data", "Kalkulus 1", "Kalkulus 2"])
     assert len(set(kode.values())) == 4
+
+
+@pytest.mark.parametrize("nama, kelas, gagal, salah", [
+    ("1_semester_genap.csv", 40, 0, 0), ("2_tanpa_kolom_semester.csv", 14, 0, 0),
+    ("3_dosen_terlalu_sibuk.csv", 48, 2, 0), ("4_data_salah.csv", 2, 0, 5)])
+def test_file_uji_coba(nama, kelas, gagal, salah):
+    """Hasilnya harus sama dengan yang ditulis di data/uji_coba/BACA_DULU.md."""
+    with open(f"data/uji_coba/{nama}", "rb") as f:
+        data, masalah = ubah_mengajar(baca_unggahan(nama, f.read()))
+    assert (len(data), len(masalah)) == (kelas, salah)
+    for m in METODE_SUSUN:
+        h = susun(data, m, ruang=6)
+        assert len(h.gagal) == gagal and hitung_bentrok(h.pilihan, h.ruang) == 0

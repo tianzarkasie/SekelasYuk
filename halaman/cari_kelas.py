@@ -20,8 +20,8 @@ if not kelas:
 semua_matkul = list({k.matkul: k.semester for k in kelas})
 semester = {k.matkul: k.semester for k in kelas}
 
-# ---------- Isian ----------
-with kiri:
+# ---------- Isian (bisa digulung sendiri, lihat CSS di src/tampilan.py) ----------
+with kiri.container(key="gulung_isian"):
     with st.container(border=True, key="kartu_orang"):
         st.subheader("Matkul apa saja?")
         for i in s.simpan["orang"]:

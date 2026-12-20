@@ -61,6 +61,10 @@ CSS = """<style>
 .sk-batang{height:24px;border:3px solid #1D2244;border-radius:12px;background:#fff;overflow:hidden}
 .sk-batang i{display:block;height:100%}
 .stApp [data-testid="stMultiSelect"] div{max-height:none !important}
+@media(min-width:641px){
+.stApp [data-testid="stColumn"]:has(.st-key-gulung_isian){position:sticky;top:4.5rem;align-self:flex-start}
+.st-key-gulung_isian{max-height:calc(100vh - 6rem);overflow-y:auto;padding-right:10px;scrollbar-width:thin;scrollbar-color:#1D2244 #D5E3F2}
+.st-key-gulung_isian>*{flex-shrink:0}}
 .sk-kisi{display:grid;gap:6px;text-align:center}
 .sk-kisi div{border-radius:9px;min-height:38px;display:flex;align-items:center;justify-content:center;font-size:.84rem;line-height:1.1}
 .sk-sel small{display:block;font-size:.78rem;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}

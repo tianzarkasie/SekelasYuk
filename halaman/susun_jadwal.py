@@ -10,12 +10,11 @@ from src.susun import METODE_SUSUN, derajat_terbesar, hitung_bentrok, pasti_bisa
 s = st.session_state
 st.title("Susun jadwal")
 st.write("Halaman tata usaha. Satu baris data berarti satu dosen mengajar satu matkul di satu kelas.")
-kiri, kanan = st.columns([5, 8], gap="medium")
-ringkasan = kanan.container()
+ringkasan, kanan = st.columns(2, gap="medium")
 jadwal, bawah = st.container(), st.container()
 
-# ---------- Data mengajar ----------
-with kiri.container(border=True, key="kartu_unggah"):
+# ---------- Data mengajar (tampil di bawah jadwal, tapi dibaca lebih dulu) ----------
+with bawah.container(border=True, key="kartu_unggah"):
     st.subheader("Data mengajar")
     berkas = st.file_uploader("File CSV atau Excel dengan kolom dosen, matkul, semester, kelas", type=["csv", "xlsx"])
     st.caption("Kolom semester boleh tidak ada untuk matkul wajib S1 Sains Data ITS.")
@@ -28,17 +27,19 @@ with kiri.container(border=True, key="kartu_unggah"):
         s.masalah_unggah = masalah
         if baru and not masalah:
             simpanan.ganti_mengajar(simpanan.tabel([vars(a) for a in baru]))
+            s.pesan = f"{berkas.name} dipakai: {len(baru)} kelas. Jadwal di atas sudah diperbarui."
             st.rerun()
     if berkas and s.get("masalah_unggah"):
         st.error("File ini belum dipakai. Perbaiki dulu:\n\n" + "\n\n".join(s.masalah_unggah[:6]))
-    a, b = st.columns(2)
+    if s.get("pesan"):
+        st.toast(s.pop("pesan"))
+    a, b, _ = st.columns([1, 1, 2])
     a.download_button("Unduh format", s.mengajar.to_csv(index=False), "mengajar.csv", "text/csv", width="stretch")
     b.button("Pakai contoh", width="stretch", on_click=simpanan.ganti_mengajar,
              args=(simpanan.tabel(baca_csv("data/mengajar.csv")), True))
-
-with bawah.expander("Lihat dan ubah data mengajar"):
+    st.write("**Lihat dan ubah data mengajar**")
     s.mengajar = st.data_editor(
-        s.mengajar_dasar, key="w_tabel", num_rows="dynamic", hide_index=True, width="stretch",
+        s.mengajar_dasar, key="w_tabel", num_rows="dynamic", hide_index=True, width="stretch", height=360,
         column_config={
             "dosen": st.column_config.TextColumn("Dosen"),
             "matkul": st.column_config.TextColumn("Matkul"),
@@ -51,13 +52,13 @@ with kanan.container(border=True, key="kartu_aturan"):
     st.markdown("- Satu dosen tidak mengajar dua kelas di jam yang sama.\n"
                 "- Semester dan kelas yang sama tidak boleh bentrok.\n"
                 "- Satu ruang hanya dipakai satu kelas di jam yang sama.")
-    catat("tu_metode", st.selectbox("Metode", list(METODE_SUSUN), format_func=METODE_SUSUN.get,
-                                    key=kunci_widget("tu_metode")))
-    a, b = st.columns([3, 2])
+    a, b = st.columns([5, 3])
     with a:
-        catat("tu_hari", st.pills("Hari kuliah", HARI, selection_mode="multi", key=kunci_widget("tu_hari")))
+        catat("tu_metode", st.selectbox("Metode", list(METODE_SUSUN), format_func=METODE_SUSUN.get,
+                                        key=kunci_widget("tu_metode")))
     with b:
         catat("tu_ruang", st.number_input("Jumlah ruangan", 1, 50, key=kunci_widget("tu_ruang")))
+    catat("tu_hari", st.pills("Hari kuliah", HARI, selection_mode="multi", key=kunci_widget("tu_hari")))
 
 # ---------- Hasil ----------
 j = simpanan.jadwal_tu()
@@ -66,7 +67,7 @@ with ringkasan:
     if j.masalah:
         st.warning("Ada baris yang dilewati.\n\n" + "\n\n".join(j.masalah[:6]))
     if not j.daftar:
-        tampilan.balon("<b>Belum ada data.</b> Unggah file dulu, atau tekan Pakai contoh.")
+        tampilan.balon("<b>Belum ada data.</b> Unggah file di bagian bawah halaman, atau tekan Pakai contoh.")
         st.stop()
     if h.gagal:
         daftar = ", ".join(f"{a.kode} {a.kelas}" for a in h.gagal[:8])
@@ -109,7 +110,7 @@ with jadwal.container(border=True, key="kartu_jadwal"):
         st.caption("Singkatan: " + ", ".join(
             f"{k} = {m}" for k, m in {a.kode: a.matkul for a in j.daftar if a.dosen == n}.items()))
 
-with bawah.expander("Lihat semua jadwal dalam tabel"):
-    st.dataframe(tabel, hide_index=True, width="stretch")
+    with st.expander("Lihat semua jadwal dalam tabel"):
+        st.dataframe(tabel, hide_index=True, width="stretch")
 st.caption("Jadwal ini langsung dipakai di halaman Cari kelas, selama browser ini tidak dimuat ulang."
            + (" Pembagian mengajar di data contoh adalah karangan." if s.data_contoh else ""))

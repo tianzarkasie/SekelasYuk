@@ -31,6 +31,8 @@ Satu baris berarti satu dosen mengajar satu matkul di satu kelas. File CSV atau 
 Kolom `semester` boleh tidak ada untuk matkul wajib S1 Sains Data ITS.
 Untuk mengganti data bawaan aplikasi, ganti isi `data/mengajar.csv`.
 
+File untuk mencoba fitur unggah ada di `data/uji_coba/`.
+
 ## Isi folder
 
 | File | Isi |
