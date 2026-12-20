@@ -1,4 +1,6 @@
-"""Penjadwalan KRS bareng teman dengan pewarnaan graf secara greedy.
+"""Fitur 2: mahasiswa mencari kelas A-D dari jadwal yang sudah disusun tata usaha.
+
+Mahasiswa tidak mengubah jadwal, hanya memilih kelas yang tersedia.
 
 Simpul : satu mata kuliah yang diambil satu orang atau satu rombongan.
 Sisi   : dua simpul yang punya anggota sama, jadi tidak boleh di waktu yang sama.
@@ -23,7 +25,9 @@ class Kelas:
     tipe: str   # A, B, C, atau D
     hari: str
     sesi: int
-    sisa: int = None   # sisa kursi, None kalau tidak diketahui
+    dosen: str = ""
+    semester: int = 0
+    kode: str = ""
 
     @property
     def slot(self):
@@ -46,6 +50,7 @@ class Aturan:
     bobot_pagi: int = 0    # hindari sesi 1
     bobot_jeda: int = 0    # hindari dua kelas berturut-turut
     bobot_libur: int = 0   # kumpulkan kelas di sedikit hari
+    bobot_paket: int = 0   # usahakan tipe kelasnya sama, misalnya A semua
 
 
 @dataclass
@@ -90,11 +95,12 @@ def buat_graf(simpul):
 
 def penalti(pilihan, aturan):
     """Makin kecil makin sesuai keinginan. Dihitung per orang, lalu dijumlah."""
-    jadwal = {}
+    jadwal, tipe = {}, {}
     for s, k in pilihan.items():
         for nama in s.anggota:
             jadwal.setdefault(nama, {}).setdefault(k.hari, []).append(k.sesi)
-    total = 0
+            tipe.setdefault(nama, set()).add(k.tipe)
+    total = aturan.bobot_paket * sum(len(t) - 1 for t in tipe.values())
     for per_hari in jadwal.values():
         total += aturan.bobot_libur * len(per_hari)
         for sesi in per_hari.values():
@@ -110,21 +116,13 @@ def alasan_ditolak(simpul, kelas, pilihan, aturan):
     terkunci = aturan.kunci.get(kelas.matkul)
     if terkunci and terkunci != kelas.tipe:
         return f"dikunci ke {terkunci}"
-    if kelas.sisa is not None:
-        terpakai = sum(len(s.anggota) for s, k in pilihan.items()
-                       if (k.matkul, k.tipe) == (kelas.matkul, kelas.tipe))
-        sisa = kelas.sisa - terpakai
-        if sisa <= 0:
-            return "penuh"
-        if sisa < len(simpul.anggota):
-            return f"sisa {sisa}, butuh {len(simpul.anggota)}"
     if kelas.sesi not in aturan.sesi_boleh:
         return "sesi tidak dipilih"
     if kelas.hari in aturan.hari_dihindari:
         return "hari dihindari"
     for lain, k in pilihan.items():
         if k.slot == kelas.slot and bertetangga(simpul, lain):
-            return f"bentrok {lain.matkul}"
+            return f"bentrok {k.kode or k.matkul}"
     for nama in simpul.anggota:
         sehari = sum(nama in s.anggota and k.hari == kelas.hari
                      for s, k in pilihan.items())
@@ -151,6 +149,15 @@ def urutan_berikutnya(belum, pilihan, tersedia, metode):
     return min(belum, key=lambda s: (len(tersedia[s]), -len(graf[s])))
 
 
+def cari_pecahan(s, cek, pilihan):
+    """Mode fleksibel: rombongan mana yang dipecah kalau s buntu? None kalau tidak ada."""
+    if len(s.anggota) > 1:
+        return s
+    slot = {k.slot for k, _ in cek}
+    return next((x for x, k in pilihan.items()
+                 if len(x.anggota) > 1 and bertetangga(s, x) and k.slot in slot), None)
+
+
 def greedy(peserta, kelas, mode="bareng", aturan=None, metode="sedikit_pilihan"):
     if metode not in METODE:
         raise ValueError(f"Metode tidak dikenal: {metode}")
@@ -165,13 +172,17 @@ def greedy(peserta, kelas, mode="bareng", aturan=None, metode="sedikit_pilihan")
             simpul=s, derajat=len(tetangga), jumlah=len(tersedia[s]),
             cek=[(k, alasan_ditolak(s, k, pilihan, aturan))
                  for k in kelas if k.matkul == s.matkul],
-            dipilih=None, dipecah=False)
+            dipilih=None, dipecah=None)
         langkah.append(catatan)
         belum.remove(s)
         if not tersedia[s]:
-            if mode == "fleksibel" and len(s.anggota) > 1:
-                catatan["dipecah"] = True
-                belum = [Simpul(s.matkul, (n,)) for n in s.anggota] + belum
+            korban = cari_pecahan(s, catatan["cek"], pilihan) if mode == "fleksibel" else None
+            if korban:
+                catatan["dipecah"] = korban
+                if korban != s:            # s dicoba lagi setelah rombongan itu dipecah
+                    del pilihan[korban]
+                    belum.insert(0, s)
+                belum = [Simpul(korban.matkul, (n,)) for n in korban.anggota] + belum
                 continue
             return Hasil(False, pilihan, langkah, s)
         # Penalti terkecil, lalu slot paling awal dalam seminggu.
@@ -218,24 +229,6 @@ def coba_semua(peserta, kelas, mode="bareng", aturan=None, batas=None):
 
 
 # ---------- Bantuan untuk tampilan ----------
-
-def cek_paket(peserta, kelas, aturan=None):
-    """Bisakah semua anggota mengambil satu paket utuh? {tipe: [masalah]}."""
-    aturan = aturan or Aturan()
-    simpul = buat_simpul(peserta, "bareng")
-    hasil = {}
-    for tipe in sorted({k.tipe for k in kelas}):
-        masalah, pilihan = [], {}
-        for s in simpul:
-            k = next((k for k in kelas if (k.matkul, k.tipe) == (s.matkul, tipe)), None)
-            alasan = "tidak dibuka" if k is None else alasan_ditolak(s, k, pilihan, aturan)
-            if alasan:
-                masalah.append((s.matkul, alasan))
-            else:
-                pilihan[s] = k
-        hasil[tipe] = masalah
-    return hasil
-
 
 def jadwal_per_orang(pilihan):
     jadwal = {}

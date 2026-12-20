@@ -1,0 +1,61 @@
+dosen,matkul,semester,kelas
+Kartika Fithriasari,Kalkulus 1,1,A
+Kartika Fithriasari,Kalkulus 1,1,B
+Kartika Fithriasari,Kalkulus 1,1,C
+Irhamah,Kalkulus 1,1,D
+Irhamah,Aljabar Linier,1,A
+Prof. Purhadi,Aljabar Linier,1,B
+Prof. Purhadi,Aljabar Linier,1,C
+Prof. Purhadi,Aljabar Linier,1,D
+Prof. Nur Iriawan,Statistika Dasar,1,A
+Prof. Nur Iriawan,Statistika Dasar,1,B
+Prof. Nur Iriawan,Statistika Dasar,1,C
+Prof. Nur Iriawan,Statistika Dasar,1,D
+Adatul Mukarromah,Dasar Pemrograman,1,A
+Adatul Mukarromah,Dasar Pemrograman,1,B
+Adatul Mukarromah,Dasar Pemrograman,1,C
+Prof. Nyoman Budiantara,Dasar Pemrograman,1,D
+Prof. Nyoman Budiantara,Pengantar Sains Data,1,A
+Prof. Nyoman Budiantara,Pengantar Sains Data,1,B
+Tintrim Dwi,Pengantar Sains Data,1,C
+Tintrim Dwi,Pengantar Sains Data,1,D
+Novri Suhermi,Matematika Diskrit,3,A
+Novri Suhermi,Matematika Diskrit,3,B
+Novri Suhermi,Matematika Diskrit,3,C
+Novri Suhermi,Matematika Diskrit,3,D
+Prof. Heri Kuswanto,Teori Statistika II,3,A
+Prof. Heri Kuswanto,Teori Statistika II,3,B
+Prof. Heri Kuswanto,Teori Statistika II,3,C
+Muhammad Ahsan,Teori Statistika II,3,D
+Muhammad Ahsan,Data Warehouse,3,A
+Muhammad Ahsan,Data Warehouse,3,B
+Prof. Mashuri,Data Warehouse,3,C
+Prof. Mashuri,Data Warehouse,3,D
+Santi Puteri,Teknik Sampling dan Data Wrangling,3,A
+Santi Puteri,Teknik Sampling dan Data Wrangling,3,B
+Santi Puteri,Teknik Sampling dan Data Wrangling,3,C
+Santi Puteri,Teknik Sampling dan Data Wrangling,3,D
+Prof. Bambang Otok,Pengantar Struktur Data dan Algoritma,3,A
+Prof. Bambang Otok,Pengantar Struktur Data dan Algoritma,3,B
+Prof. Bambang Otok,Pengantar Struktur Data dan Algoritma,3,C
+Santi Wulan,Pengantar Struktur Data dan Algoritma,3,D
+Santi Wulan,Supervised Machine Learning,5,A
+Santi Wulan,Supervised Machine Learning,5,B
+Prof. Vita Ratnasari,Supervised Machine Learning,5,C
+Prof. Vita Ratnasari,Supervised Machine Learning,5,D
+Jerry Dwi,Unsupervised Machine Learning,5,A
+Jerry Dwi,Unsupervised Machine Learning,5,B
+Jerry Dwi,Unsupervised Machine Learning,5,C
+Jerry Dwi,Unsupervised Machine Learning,5,D
+Prof. Setiawan,Analisis Big Data,5,A
+Prof. Setiawan,Analisis Big Data,5,B
+Prof. Setiawan,Analisis Big Data,5,C
+Achmad Choiruddin,Analisis Big Data,5,D
+Achmad Choiruddin,Text Mining,5,A
+Achmad Choiruddin,Text Mining,5,B
+Prof. Dedy Dwi,Text Mining,5,C
+Prof. Dedy Dwi,Text Mining,5,D
+Prof. Dedy Dwi,Pengolahan Citra dan Suara,5,A
+Prof. Dedy Dwi,Pengolahan Citra dan Suara,5,B
+Shofi Andari,Pengolahan Citra dan Suara,5,C
+Shofi Andari,Pengolahan Citra dan Suara,5,D

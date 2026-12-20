@@ -1,64 +1,82 @@
+import json
+
 import pandas as pd
 import streamlit as st
 
 from src import simpanan, tampilan
-from src.logic import METODE, coba_semua, jadwal_per_orang, penalti
-from src.uji import jalankan
+from src.logic import METODE, coba_semua, penalti
+from src.susun import METODE_SUSUN, batas_bawah, derajat_terbesar, hitung_bentrok, susun
 
 BATAS = 15000
-d = simpanan.keadaan()
+WARNA = ["#86DE97", "#7CCBF7", "#FFD447"]
+with open("data/hasil_uji.json", encoding="utf-8") as f:
+    uji = json.load(f)
+
+
+def koma(x, digit=1):
+    return f"{x:.{digit}f}".replace(".", ",")
+
 
 st.title("Uji algoritma")
-st.header("Data kamu, dikerjakan dengan cara berbeda")
-if not any(d.peserta.values()):
-    tampilan.balon("<b>Belum ada matkul.</b> Pilih dulu di halaman Buat jadwal.")
-else:
-    def baris(nama, pilihan, catatan=""):
-        hari = sum(len({k.hari for k in x}) for x in jadwal_per_orang(pilihan).values()) if pilihan else "-"
-        return {"Metode": nama, "Dapat jadwal": "Ya" if pilihan else "Tidak",
-                "Penalti": str(penalti(pilihan, d.aturan)) if pilihan else "-",
-                "Total hari ke kampus": str(hari), "Catatan": catatan}
 
-    tabel = []
+st.header("Menyusun jadwal")
+j = simpanan.jadwal_tu()
+if j.daftar:
+    baris = []
+    for m, nama in METODE_SUSUN.items():
+        h, padat = susun(j.daftar, m, j.slot, j.ruang), susun(j.daftar, m, j.slot, j.ruang, sebar=False)
+        baris.append({"Metode": nama, "Bentrok": str(hitung_bentrok(h.pilihan)), "Gagal": str(len(h.gagal)),
+                      "Slot kalau dipadatkan": str(len(set(padat.pilihan.values())))})
+    st.dataframe(pd.DataFrame(baris), hide_index=True, width="stretch")
+    st.write(f"Untuk data ini, minimal butuh {batas_bawah(j.daftar)} slot karena itu jumlah kelas di paket terbesar "
+             f"atau milik dosen tersibuk. Greedy dijamin tidak lebih dari {derajat_terbesar(j.daftar) + 1} slot.")
+
+u = uji["susun"]
+with st.container(border=True, key="kartu_susun"):
+    st.subheader(f"Rata-rata slot pada {u['data']} data acak")
+    atas = u["jaminan"]
+    tampilan.batang([(METODE_SUSUN[m], u["slot"][m], w) for m, w in zip(METODE_SUSUN, WARNA)]
+                    + [("Batas bawah", u["minimum"], "#C9D2E3"), ("Jaminan teorema", atas, "#C9D2E3")],
+                    atas, lambda x: f"{koma(x)} slot")
+st.caption(f"Makin sedikit makin baik. Di semua data itu ada {u['bentrok']} bentrok dan {u['gagal']} kelas gagal. "
+           "Tiap data berisi 60 kelas dan 20 dosen.")
+
+st.header("Mencari kelas")
+d = simpanan.keadaan()
+if any(d.peserta.values()):
+    baris = []
     for m, nama in METODE.items():
         h = d.jalankan(metode=m)
-        tabel.append(baris(nama, h.pilihan if h.berhasil else None,
-                           "" if h.berhasil else f"Buntu di {h.buntu.matkul}"))
+        baris.append({"Metode": nama, "Ketemu": "Ya" if h.berhasil else "Tidak",
+                      "Penalti": str(penalti(h.pilihan, d.aturan)) if h.berhasil else "-",
+                      "Catatan": "" if h.berhasil else f"Buntu di {h.buntu.matkul}"})
     if d.mode != "fleksibel":
-        semua = coba_semua(d.peserta, d.kelas, d.mode, d.aturan, BATAS)
-        tabel.append(baris("Coba semua kemungkinan", semua.pilihan,
-                           f"{semua.jumlah} jadwal valid" if semua.selesai else
-                           "Dihentikan setelah 15.000 percobaan, belum tentu terbaik"))
-    st.dataframe(pd.DataFrame(tabel), hide_index=True, width="stretch")
-    st.write("Penalti makin kecil berarti makin sesuai keinginan. "
-             + ("Coba semua kemungkinan tidak tersedia di mode fleksibel, karena simpulnya bisa berubah di tengah jalan."
-                if d.mode == "fleksibel" else ""))
+        x = coba_semua(d.peserta, d.kelas, d.mode, d.aturan, BATAS)
+        baris.append({"Metode": "Coba semua kemungkinan", "Ketemu": "Ya" if x.pilihan else "Tidak",
+                      "Penalti": str(penalti(x.pilihan, d.aturan)) if x.pilihan else "-",
+                      "Catatan": f"{x.jumlah} kombinasi valid" if x.selesai else
+                      "Dihentikan setelah 15.000 percobaan, belum tentu terbaik"})
+    st.dataframe(pd.DataFrame(baris), hide_index=True, width="stretch")
+    st.write("Penalti makin kecil berarti makin sesuai keinginan.")
 
-st.header("Diuji pada 500 data acak")
-
-
-@st.cache_data(show_spinner="Menguji 500 data acak...")
-def uji():
-    return jalankan()
-
-
-r = uji()
-total = r["ada_solusi"]
-utama = r["setara"]["sedikit_pilihan"]
-tampilan.balon(f"Greedy <b>hampir selalu dapat jadwal</b>, tapi belum tentu yang terbaik. Cara kita setara dengan "
-               f"jadwal terbaik di {utama} dari {total} data ({utama / total:.0%}).")
+u = uji["cari"]
+utama = "sedikit_pilihan"
+tampilan.balon(f"Greedy <b>hampir selalu menemukan kelas</b>, tapi sering bukan yang paling ideal. "
+               f"Hasilnya persis sebagus yang terbaik di {u['setara'][utama]} dari {u['ada_solusi']} data. "
+               f"Rata-rata penaltinya {koma(u['lebih'][utama] * 100, 0)}% lebih besar.")
 a, b = st.columns(2, gap="medium")
-warna = ["#86DE97", "#7CCBF7", "#FFD447"]
-for kolom, judul, isi, k in ((a, "Dapat jadwal yang tidak bentrok", "ketemu", "kartu_ketemu"),
-                             (b, "Setara dengan jadwal terbaik", "setara", "kartu_setara")):
+for kolom, judul, isi, k in ((a, "Menemukan kelas tanpa bentrok", "ketemu", "kartu_ketemu"),
+                             (b, "Setara dengan pilihan terbaik", "setara", "kartu_setara")):
     with kolom.container(border=True, key=k):
         st.subheader(judul)
-        tampilan.batang([(METODE[m], r[isi][m], w) for m, w in zip(METODE, warna)], total)
-st.caption(f"Tiap data berisi 3 orang, 6 matkul, dan 4 kelas, dengan mode bareng. {total} dari {r['data']} data "
-           "memang punya jadwal yang mungkin.")
+        tampilan.batang([(METODE[m], u[isi][m], w) for m, w in zip(METODE, WARNA)], u["ada_solusi"],
+                        lambda x: f"{x} dari {u['ada_solusi']}")
+st.caption(f"Dari {u['data']} data acak, {u['ada_solusi']} punya kombinasi yang mungkin. Tiap data berisi 3 orang yang "
+           "masing-masing mengambil 5 matkul dari semester campuran, dan sekitar 35% kelas ditutup supaya lebih sulit.")
 
 st.header("Kenapa tidak coba semua saja?")
-st.write("Kalau tiap matkul punya 4 kelas, jumlah kombinasinya dikali 4 setiap tambah satu matkul. "
+st.write("Tiap matkul punya 4 kelas, jadi jumlah kombinasinya dikali 4 setiap tambah satu matkul. "
          "Greedy cukup satu langkah per matkul.")
 st.dataframe(pd.DataFrame({"Matkul": ["4", "6", "8", "10"], "Langkah greedy": ["4", "6", "8", "10"],
-                           "Kombinasi": [f"{4 ** n:,}".replace(",", ".") for n in (4, 6, 8, 10)]}), hide_index=True, width="stretch")
+                           "Kombinasi": [f"{4 ** n:,}".replace(",", ".") for n in (4, 6, 8, 10)]}),
+             hide_index=True, width="stretch")

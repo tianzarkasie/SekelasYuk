@@ -1,96 +1,83 @@
-# Konsep FP: Sekelas, Generator Jadwal Kuliah Bareng Teman
+# Konsep FP: SekelasYuk
 
-**Intinya:** pilih matkul yang mau diambil, lalu dapatkan jadwal yang tidak bentrok. Bisa sendirian atau bareng teman.
+**Intinya:** tata usaha menyusun jadwal tanpa bentrok, lalu mahasiswa mencari kelas yang cocok dari jadwal itu.
 
 **Mata kuliah:** Matematika Diskrit, tugas aplikasi teori graf
 **Deadline:** Rabu, 23 Desember 2026, 23.59
 **Yang dikumpulkan:** link dashboard, PPT, dan video penjelasan
 
-## 1. Idenya
+## 1. Alurnya
 
-Setiap mata kuliah dibuka dalam 4 kelas: A, B, C, dan D. Kalau semua mata kuliah diambil dari satu tipe, misalnya semua kelas A, jadwalnya pasti tidak bentrok karena sudah dipaketkan.
+| | Fitur 1: Susun jadwal | Fitur 2: Cari kelas |
+|---|---|---|
+| Pengguna | Tata usaha | Mahasiswa |
+| Isian | Dosen, matkul, semester, kelas | Matkul sendiri dan matkul teman |
+| Hasil | Hari dan sesi untuk tiap kelas | Saran kelas A sampai D |
 
-Masalahnya muncul saat war KRS:
+Mahasiswa **tidak bisa mengubah jadwal**, hanya memilih dari kelas yang sudah ada.
 
-- Kursi di satu paket habis, jadi harus campur kelas.
-- Ingin sekelas dengan teman, tapi sisa kursinya tidak cukup untuk semua.
-- Begitu kelasnya dicampur, jadwal **bisa bentrok**.
+**Kenapa Fitur 2 dibutuhkan?** Kalau semua matkul diambil dari satu paket, misalnya semester 3 kelas A, jadwalnya pasti aman. Masalah muncul saat ada yang mengulang matkul semester lain. Kelasnya harus dicampur, dan di situlah bisa bentrok.
 
-Aplikasi ini mencari campuran kelas A, B, C, D yang tidak bentrok, kursinya cukup, dan sebisa mungkin membuat kalian sekelas.
+Sesi yang tersedia, Senin sampai Jumat: **1** (07.00-09.30), **2** (09.40-11.20), **3** (12.30-15.00), **4** (15.30-18.00). Jadi ada 5 x 4 = **20 slot**. Satu matkul dianggap satu sesi per minggu.
 
-Tipe kelas **bukan** sesi. Kelas A Kalkulus dan kelas A Fisika bisa berada di hari dan sesi yang berbeda.
+## 2. Fitur 1: menyusun jadwal
 
-Aplikasi ini hanya memberi rekomendasi. Pengisian KRS tetap dilakukan di sistem kampus.
-
-## 2. Cara pakainya
-
-1. **Isi kelas yang dibuka**: mata kuliah, tipe kelas, hari, dan sesi. Bisa lewat tabel atau CSV. Sisa kursi boleh dikosongkan.
-2. **Pilih matkul** yang mau diambil. Jadwalnya langsung muncul beserta alasannya.
-3. **Kalau mau, tambahkan**: teman, mode bareng, keinginan (sesi, hari, jeda), atau kunci kelas tertentu.
-4. **Pilih metode** dan lihat prosesnya langkah demi langkah.
-
-Temanya kereta: kelas A sampai D adalah gerbong, dan sisa kursi adalah tempat duduk.
-
-Untuk versi pertama, satu perwakilan memasukkan data semua anggota, jadi tidak perlu login atau database.
-
-### Sesi yang tersedia
-
-| Sesi | Jam |
+| Di teori graf | Di aplikasi |
 |---|---|
-| 1 | 07.00–09.30 |
-| 2 | 09.40–11.20 |
-| 3 | 12.30–15.00 |
-| 4 | 15.30–18.00 |
+| Simpul | Satu kelas, misalnya Kalkulus 1 kelas A |
+| Sisi | Dosennya sama, **atau** satu paket (semester dan kelasnya sama) |
+| Warna | Slot, misalnya Senin sesi 1 |
 
-Satu kelas dianggap memakai satu sesi penuh, supaya tidak terlalu rumit.
-
-### Tiga mode
-
-| Mode | Artinya |
-|---|---|
-| **Bareng** | Mata kuliah yang sama harus diambil di kelas yang sama. Kalau tidak mungkin, aplikasi memberi tahu penyebabnya. |
-| **Fleksibel** | Diusahakan sekelas. Kalau satu mata kuliah buntu, rombongannya dipecah di mata kuliah itu saja. |
-| **Terpisah** | Jadwal tiap orang disusun sendiri-sendiri, tanpa harus sekelas. |
-
-## 3. Algoritmanya
-
-Dasarnya adalah materi kuliah: **penjadwalan dengan pewarnaan graf secara greedy**.
-
-| Di teori graf | Di aplikasi kita |
-|---|---|
-| Simpul | Mata kuliah yang diambil seseorang |
-| Sisi | Dua mata kuliah yang diambil orang yang sama, jadi tidak boleh di waktu yang sama |
-| Warna | Hari dan sesi, misalnya Senin sesi 1 |
-
-**Bedanya dengan contoh di PPT:** di PPT, mata kuliah boleh ditaruh di slot mana saja. Di sini, pilihannya hanya waktu kelas A, B, C, dan D yang dibuka. Di teori graf ini disebut *list coloring*.
-
-**Mode bareng juga dijelaskan dengan graf.** Kalau Ani dan Budi ingin sekelas Kalkulus, dua simpul Kalkulus mereka **digabung menjadi satu**. Simpul gabungan ini butuh 2 kursi. Di mode terpisah, simpulnya tidak digabung.
+Aturan paket diperlukan karena mahasiswa semester 1 kelas A mengikuti semua matkul semester 1 kelas A.
 
 ### Langkah greedy
 
-1. Buat graf konflik dari mata kuliah semua anggota, lalu gabungkan simpul sesuai mode.
-2. Untuk setiap simpul yang belum diproses, hitung kelas yang masih bisa dipilih. Coret kelas yang kursinya kurang, bentrok dengan tetangganya, atau melanggar batasan.
-3. Dahulukan simpul yang **sisa pilihannya paling sedikit**. Kalau sama, dahulukan yang **derajatnya terbesar**.
-4. Dari kelas yang tersisa, pilih yang **penaltinya terkecil**. Kalau sama, pilih yang paling awal dalam seminggu.
-5. Kunci pilihan itu, lalu ulangi dari langkah 2.
+1. Buat graf konflik.
+2. Urutkan simpul dari derajat terbesar (Welsh-Powell).
+3. Untuk tiap simpul, coret slot yang sudah dipakai tetangganya.
+4. Dari slot yang tersisa, pilih yang penaltinya terkecil.
+5. Ulangi sampai semua kelas dapat slot.
 
-Penalti bertambah kalau ada kelas pagi, dua kelas berturut-turut, atau hari kuliah tambahan. Besarnya diatur pengguna lewat slider.
+Di PPT, slot yang dipilih selalu yang paling awal. Kalau begitu, jadwalnya menumpuk di Senin dan Selasa. Karena itu kita memakai penalti supaya:
 
-Di PPT, urutannya memakai derajat terbesar. Kita mendahulukan sisa pilihan, karena mata kuliah yang tinggal punya satu kelas bisa kehabisan tempat kalau diproses belakangan.
+- satu paket dan satu dosen paling banyak 2 kelas sehari,
+- kelas A sampai D untuk matkul yang sama ada di jam berbeda, jadi mahasiswa mengulang punya lebih banyak pilihan,
+- kelas tersebar merata selama seminggu.
 
-### Metode yang bisa dipilih
+Ini hanya keinginan, bukan larangan. Yang wajib hanya dosen dan paket.
 
-| Metode | Urutan mengerjakan |
+### Kenapa jadwalnya dijamin ada?
+
+Satu simpul dengan derajat d hanya bisa dihalangi paling banyak d slot. Jadi greedy butuh paling banyak **derajat terbesar + 1** slot.
+
+Di data contoh (60 kelas, 20 dosen), derajat terbesarnya 7. Artinya paling banyak butuh 8 slot, sedangkan tersedia 20. Jadwalnya **pasti ada**.
+
+Jaminan ini hilang kalau jumlah ruangan dibatasi atau hari kuliahnya dikurangi terlalu banyak. Kalau ada kelas yang tidak kebagian, aplikasi menyebutkan kelasnya.
+
+## 3. Fitur 2: mencari kelas
+
+| Di teori graf | Di aplikasi |
 |---|---|
-| **Pilihan paling sedikit dulu** | Metode utama kita, seperti langkah di atas |
-| **Derajat terbesar dulu** | Welsh-Powell, seperti di PPT |
-| **Sesuai urutan data** | Hanya untuk pembanding |
+| Simpul | Satu matkul yang diambil satu orang atau satu rombongan |
+| Sisi | Ada orang yang mengambil keduanya |
+| Warna | Waktu kelas A, B, C, atau D yang dibuka |
 
-Ketiganya greedy dan hanya berbeda di urutannya. Hasilnya dicek dengan mencoba semua kemungkinan.
+Bedanya dengan Fitur 1, tiap simpul hanya boleh memakai waktu kelas yang memang ada. Ini disebut *list coloring*.
 
-### Contoh hitungan kecil
+| Mode | Artinya |
+|---|---|
+| **Bareng** | Matkul yang sama wajib sekelas. Simpulnya digabung. |
+| **Fleksibel** | Diusahakan sekelas. Kalau buntu, rombongannya dipecah. |
+| **Terpisah** | Tiap orang dicari sendiri-sendiri. |
 
-Contoh ini sengaja dibuat kecil dan kursinya dianggap cukup, supaya bisa dihitung manual.
+### Langkah greedy
+
+1. Hitung kelas yang masih bisa dipilih untuk tiap simpul.
+2. Dahulukan simpul yang sisa pilihannya paling sedikit. Kalau sama, yang derajatnya terbesar.
+3. Pilih kelas dengan penalti terkecil, sesuai keinginan pengguna (hindari pagi, ada jeda, banyak hari libur, tipe kelas sama).
+4. Ulangi sampai selesai atau buntu.
+
+### Contoh hitungan manual
 
 Ani mengambil KAL, FIS, LOG. Budi mengambil KAL, LOG, SD. Keduanya memilih mode **bareng**, tanpa preferensi lain.
 
@@ -112,7 +99,7 @@ graph LR
 
 | Urutan | Mata kuliah | Jumlah pilihan | Derajat | Tidak bisa dipakai | Dipilih |
 |---|---|---|---|---|---|
-| 1 | FIS | 1 | 2 | – | Senin sesi 1 |
+| 1 | FIS | 1 | 2 | - | Senin sesi 1 |
 | 2 | KAL | 2 | 3 | Senin sesi 1 (FIS) | Selasa sesi 2 |
 | 3 | LOG | 2 | 3 | Selasa sesi 2 (KAL) | Senin sesi 2 |
 | 4 | SD | 2 | 2 | Senin sesi 2 (LOG) | Rabu sesi 1 |
@@ -121,57 +108,49 @@ Hasilnya tidak bentrok, dan Ani serta Budi sekelas di KAL dan LOG.
 
 Kalau KAL diproses lebih dulu, ia akan mengambil Senin sesi 1 dan FIS jadi tidak kebagian. Itulah alasan mata kuliah dengan pilihan paling sedikit didahulukan.
 
-Contoh lengkap dengan 3 orang dan kelas A sampai D ada di folder `data/` dan di mockup.
+## 4. Hasil uji
 
-## 4. Fitur yang sudah jalan
+**Fitur 1**, pada 200 data acak (60 kelas, 20 dosen): **0 bentrok dan 0 kelas gagal**. Kalau jadwalnya dipadatkan, rata-rata slot yang dipakai:
 
-| Fitur | Hubungannya dengan algoritma |
+| Metode | Slot |
 |---|---|
-| Pilih matkul, sendirian atau bareng | Membentuk simpul dan sisi |
-| Mode bareng, fleksibel, terpisah | Menentukan simpul mana yang digabung |
-| Sisa kursi (boleh kosong) | Membuang kelas yang tidak cukup untuk rombongan |
-| Kunci kelas, pilih sesi, hindari hari | Membuang warna yang tidak boleh dipakai |
-| Slider keinginan | Mengubah penalti saat memilih kelas |
-| Alasan tiap kelas | Menampilkan kelas yang ditolak dan penyebabnya |
-| Graf langkah demi langkah | Menunjukkan pewarnaan graf satu per satu |
-| Saran saat buntu | Mencoba mode dan metode lain |
-| Perbandingan metode | Menunjukkan kelebihan dan batas greedy |
-| Unduh jadwal (CSV) | Menyimpan hasil |
+| Sisa slot paling sedikit dulu | 6,5 |
+| Derajat terbesar dulu (Welsh-Powell) | 6,8 |
+| Sesuai urutan data | 7,0 |
+| *Batas bawah (tidak mungkin kurang dari ini)* | 6,4 |
 
-**Tidak dikerjakan:** login, sinkronisasi ke Google Calendar, pengatur tugas, dan Dijkstra. Dijkstra dilewati karena di sini tidak ada masalah jarak atau rute.
+**Fitur 2**, dari 197 data acak yang punya solusi (3 orang, matkul campuran semester, 35% kelas ditutup):
 
-## 5. Hasil uji dan keterbatasan
-
-Algoritma diuji pada 500 data acak (3 orang, 6 mata kuliah, mode bareng). Dari 326 data yang memang punya jadwal yang mungkin:
-
-| Metode | Dapat jadwal | Setara jadwal terbaik |
+| Metode | Ketemu | Setara yang terbaik |
 |---|---|---|
-| Pilihan paling sedikit dulu | 325 | 207 (63%) |
-| Derajat terbesar dulu (Welsh-Powell) | 300 | 160 (49%) |
-| Sesuai urutan data | 296 | 149 (46%) |
+| Pilihan paling sedikit dulu | 197 | 69 (35%) |
+| Derajat terbesar dulu (Welsh-Powell) | 183 | 53 (27%) |
+| Sesuai urutan data | 182 | 51 (26%) |
 
-Angka ini berlaku untuk data acak yang kita buat, bukan data KRS asli. Ulangi dengan `python -m src.uji`.
+Penalti metode utama rata-rata 7% lebih besar daripada yang terbaik. Semua angka ini dari data acak, bukan data asli.
 
-Yang harus bisa kita jelaskan:
+## 5. Keterbatasan yang harus bisa kita jelaskan
 
-- **Greedy tidak selalu optimal.** Pilihan yang sudah dikunci tidak ditinjau lagi.
-- **Greedy bisa buntu** walaupun sebenarnya ada jadwal yang valid, meskipun jarang.
-- **Mencoba semua kemungkinan cepat jadi berat.** Dengan 4 kelas dan 8 mata kuliah, sudah ada 4⁸ = 65.536 kombinasi.
-- **Sisa kursi adalah angka saat data dimasukkan.** Saat war berlangsung, angkanya bisa berubah.
+- **Greedy tidak selalu optimal.** Pilihan yang sudah dikunci tidak ditinjau lagi. Di Fitur 2, hanya 35% yang persis sebagus pilihan terbaik.
+- **SKS diabaikan.** Matkul 4 SKS seharusnya butuh lebih dari satu sesi.
+- **Tidak ada database.** Jadwal dari file yang diunggah hanya terlihat di browser itu dan hilang saat dimuat ulang. Yang dilihat semua orang adalah `data/mengajar.csv`.
+- **Tidak ada login**, jadi halaman tata usaha bisa dibuka siapa saja.
 
-## 6. Pembagian kerja
+## 6. Pertanyaan yang mungkin muncul
+
+| Pertanyaan | Jawaban singkat |
+|---|---|
+| Di mana greedy-nya? | Tiap kelas langsung dikunci ke slot terbaik saat itu dan tidak diubah lagi |
+| Kenapa tidak coba semua? | 60 kelas dan 20 slot berarti 20^60 kemungkinan |
+| Kenapa paling banyak 8 slot? | Derajat terbesar 7, ditambah 1 |
+| Kenapa urutannya penting? | Yang paling banyak konfliknya paling sulit ditempatkan kalau belakangan |
+| Data dosennya asli? | Namanya asli, pembagian mengajarnya karangan |
+
+## 7. Pembagian kerja
 
 | Hari | Orang 1: Algoritma | Orang 2: Web | Orang 3: Design dan PPT |
 |---|---|---|---|
-| Sabtu 19 | Baca `src/logic.py` | Push ke GitHub, deploy ke Streamlit | Cek tampilan, catat revisi |
-| Minggu 20 | Isi data kelas asli | Baca `halaman/` dan `src/simpanan.py` | Baca `src/gambar.py`, revisi tampilan |
-| Senin 21 | Slide algoritma dan contoh hitungan | Slide cara pakai, perbaiki bug | Susun PPT |
+| Minggu 20 | Baca `src/susun.py` dan `src/logic.py` | Push dan cek aplikasi online | Cek tampilan, catat revisi |
+| Senin 21 | Slide algoritma dan hitungan manual | Slide cara pakai, perbaiki bug | Susun PPT |
 | Selasa 22 | Latihan tanya jawab bersama | Cek link dari HP dan laptop lain | Rekam video bersama |
 | Rabu 23 | Cek akhir | Bangunkan aplikasi | Kumpulkan sebelum malam |
-
-## 7. Yang perlu disepakati dulu
-
-1. Apakah satu mata kuliah cukup satu pertemuan per minggu? Konsep ini menganggap iya.
-2. Apakah semua kelas memakai satu sesi penuh? Konsep ini menganggap iya.
-3. Sisa kursi dimasukkan manual atau lewat CSV. Tidak ada sambungan langsung ke sistem kampus.
-4. Dashboard dibuat dengan Streamlit. Cek apakah dosen punya ketentuan lain.

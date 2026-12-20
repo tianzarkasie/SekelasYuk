@@ -1,13 +1,18 @@
 nama,matkul
-Ani,KAL
-Ani,FIS
-Ani,LOG
-Ani,DP
-Budi,KAL
-Budi,LOG
-Budi,SD
-Budi,DP
-Citra,KAL
-Citra,KIM
-Citra,SD
-Citra,DP
+Ani,Matematika Diskrit
+Ani,Teori Statistika II
+Ani,Data Warehouse
+Ani,Teknik Sampling dan Data Wrangling
+Ani,Pengantar Struktur Data dan Algoritma
+Budi,Matematika Diskrit
+Budi,Teori Statistika II
+Budi,Data Warehouse
+Budi,Teknik Sampling dan Data Wrangling
+Budi,Pengantar Struktur Data dan Algoritma
+Budi,Kalkulus 1
+Citra,Matematika Diskrit
+Citra,Teori Statistika II
+Citra,Data Warehouse
+Citra,Teknik Sampling dan Data Wrangling
+Citra,Aljabar Linier
+Citra,Dasar Pemrograman

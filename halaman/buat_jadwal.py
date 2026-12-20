@@ -9,13 +9,18 @@ from src.logic import HARI, METODE, MODE, SESI, jadwal_per_orang, kosong_bersama
 from src.simpanan import NAMA_MODE, catat, kunci_widget
 
 s = st.session_state
-st.title("Buat jadwal")
+st.title("Pilih kelas")
 kiri, kanan = st.columns([5, 8], gap="medium")
 bawah = st.container()
 
 # ---------- Data kelas (ditulis di bawah, tapi dibaca lebih dulu) ----------
 with bawah.expander("Kelas yang dibuka"):
-    st.write("Isi sesuai jadwal kampusmu. Sisa kursi boleh dikosongkan kalau tidak tahu.")
+    st.write("Isi sesuai jadwal kampusmu, atau ambil dari jadwal yang disusun tata usaha. "
+             "Sisa kursi dan ruang boleh dikosongkan kalau tidak tahu.")
+    st.page_link("halaman/jadwal_prodi.py", label="Susun jadwal di Jadwal prodi")
+    # Halaman yang ditinggalkan membuang state editor, jadi mulai lagi dari isian terakhir.
+    if "w_tabel" not in s:
+        s.kelas_dasar = s.kelas
     s.kelas = st.data_editor(
         s.kelas_dasar, key="w_tabel", num_rows="dynamic", hide_index=True, width="stretch",
         column_config={
@@ -24,6 +29,7 @@ with bawah.expander("Kelas yang dibuka"):
             "hari": st.column_config.SelectboxColumn("Hari", options=HARI, required=True),
             "sesi": st.column_config.SelectboxColumn("Sesi", options=list(SESI), required=True),
             "sisa_kursi": st.column_config.NumberColumn("Sisa kursi", min_value=0, step=1),
+            "ruang": st.column_config.TextColumn("Ruang"),
         })
     berkas = st.file_uploader("Unggah CSV dengan kolom matkul, kelas, hari, sesi, sisa_kursi", type="csv")
     if berkas and s.get("berkas_terakhir") != berkas.file_id:
@@ -35,13 +41,20 @@ with bawah.expander("Kelas yang dibuka"):
         baru, masalah = ubah_kelas(baris)
         if baru and not masalah:
             simpanan.ganti_kelas(simpanan.tabel(
-                [dict(matkul=k.matkul, kelas=k.tipe, hari=k.hari, sesi=k.sesi, sisa_kursi=k.sisa) for k in baru]))
+                [dict(matkul=k.matkul, kelas=k.tipe, hari=k.hari, sesi=k.sesi, sisa_kursi=k.sisa, ruang=k.ruang)
+                 for k in baru]))
             st.rerun()
         st.error("\n\n".join(masalah[:5]) or "Tidak ada data kelas yang bisa dibaca dari file ini.")
     st.download_button("Unduh tabel ini", s.kelas.to_csv(index=False), "kelas.csv", "text/csv")
 
 kelas, _ = ubah_kelas(s.kelas.to_dict("records"))
 semua_matkul = list(dict.fromkeys(k.matkul for k in kelas))
+semester = s.get("semester_matkul", {})   # terisi kalau kelas berasal dari Jadwal prodi
+
+
+def label_matkul(m):
+    return f"{m} (semester {semester[m]})" if m in semester else m
+
 
 # ---------- Isian ----------
 with kiri:
@@ -55,7 +68,8 @@ with kiri:
                          on_click=simpanan.hapus_orang, args=(i,))
             k = kunci_widget(f"matkul{i}")
             s[k] = [m for m in s[k] if m in semua_matkul]
-            catat(f"matkul{i}", st.multiselect("Matkul", semua_matkul, key=k, placeholder="Pilih matkul"))
+            catat(f"matkul{i}", st.multiselect("Matkul", semua_matkul, key=k, format_func=label_matkul,
+                                            placeholder="Pilih matkul"))
         if len(s.simpan["orang"]) < simpanan.MAKS_ORANG:
             st.button("Tambah teman", on_click=simpanan.tambah_orang, width="stretch")
         a, b = st.columns(2)
@@ -141,8 +155,8 @@ with kanan:
     a.page_link("halaman/proses.py", label="Lihat prosesnya", width="stretch")
     keluar = io.StringIO()
     tulis = csv.writer(keluar)
-    tulis.writerow(["nama", "matkul", "kelas", "hari", "sesi", "jam"])
+    tulis.writerow(["nama", "matkul", "kelas", "hari", "sesi", "jam", "ruang"])
     for n, daftar in per_orang.items():
         for k in daftar:
-            tulis.writerow([n, k.matkul, k.tipe, k.hari, k.sesi, SESI[k.sesi]])
+            tulis.writerow([n, k.matkul, k.tipe, k.hari, k.sesi, SESI[k.sesi], k.ruang or ""])
     b.download_button("Unduh jadwal", keluar.getvalue(), "jadwal.csv", "text/csv", width="stretch")

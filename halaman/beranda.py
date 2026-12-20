@@ -1,44 +1,40 @@
 import streamlit as st
 
-from src import simpanan, tampilan
-from src.data import baca_kelas, baca_peserta
-from src.logic import Aturan, alasan_ditolak, buat_simpul, cek_paket, greedy
+from src import tampilan
+from src.data import baca_mengajar, baca_peserta, jadi_kelas
+from src.logic import Aturan, greedy
+from src.susun import hitung_bentrok, susun
 
-kelas, peserta = baca_kelas("data/kelas.csv"), baca_peserta("data/peserta.csv")
-aturan = Aturan(bobot_pagi=1, bobot_jeda=1, bobot_libur=2)
-hasil = greedy(peserta, kelas, "bareng", aturan)
-tipe = sorted({k.tipe for k in kelas})
+mengajar, peserta = baca_mengajar("data/mengajar.csv"), baca_peserta("data/peserta.csv")
+jadwal = susun(mengajar)
+kelas = jadi_kelas(jadwal.pilihan)
+hasil = greedy(peserta, kelas, "bareng", Aturan(bobot_pagi=1, bobot_jeda=1, bobot_libur=2, bobot_paket=1))
 
 tampilan.hero(
-    "War KRS bareng teman, tanpa bentrok",
-    "Pilih matkul yang mau diambil, lalu dapatkan jadwal yang tidak bentrok. "
-    "Mau sekelas sama teman? Anggap saja berebut kursi di gerbong yang sama.",
-    tampilan.isi_gerbong(tipe, hasil, list(peserta)))
+    "Jadwal kuliah tanpa bentrok",
+    "Tata usaha menyusun jadwal dari data dosen. Mahasiswa tinggal mencari kelas A sampai D "
+    "yang cocok, sendirian atau bareng teman.",
+    tampilan.isi_gerbong(sorted({k.tipe for k in kelas}), hasil, list(peserta)))
 
-kiri, tengah, _ = st.columns([1, 1, 2])
-kiri.page_link("halaman/buat_jadwal.py", label="Buat jadwal", width="stretch")
-tengah.page_link("halaman/proses.py", label="Lihat prosesnya", width="stretch")
+kiri, kanan = st.columns(2, gap="medium")
+with kiri.container(border=True, key="kartu_tu", height="stretch"):
+    st.subheader("Untuk tata usaha")
+    st.write("Unggah daftar dosen, matkul, dan kelas. Jadwalnya disusun otomatis, "
+             "tanpa dosen yang mengajar dua kelas di jam yang sama.")
+    st.page_link("halaman/susun_jadwal.py", label="Susun jadwal", width="stretch")
+with kanan.container(border=True, key="kartu_mhs", height="stretch"):
+    st.subheader("Untuk mahasiswa")
+    st.write("Pilih matkul yang kamu dan temanmu ambil. Kamu akan disarankan kelas yang tidak bentrok "
+             "dari jadwal yang sudah ada.")
+    st.page_link("halaman/cari_kelas.py", label="Cari kelas", width="stretch")
 
-st.header("Contoh: Ani, Budi, dan Citra")
-simpul = {s.matkul: s for s in buat_simpul(peserta, "bareng")}
-alasan = {k: alasan_ditolak(simpul[k.matkul], k, {}, aturan) for k in kelas}
-gagal = cek_paket(peserta, kelas, aturan)
-nyaris = min(gagal, key=lambda t: len(gagal[t]))
+st.header("Contohnya begini")
 tampilan.balon(
-    f"Kalau semua naik gerbong yang sama, jadwalnya pasti aman. Sayangnya tidak ada yang cukup. "
-    f"<b>Kelas {nyaris}</b> paling dekat, cuma gagal di {' dan '.join(m for m, _ in gagal[nyaris])}. "
-    "Jadi kelasnya dicampur. Tiket berwarna adalah yang dipilih.")
+    f"Tata usaha punya {len(mengajar)} kelas dari {len({a.dosen for a in mengajar})} dosen. "
+    f"Setelah disusun, ada <b>{hitung_bentrok(jadwal.pilihan)} bentrok</b>. "
+    "Lalu Budi dari semester 3 mengulang Kalkulus 1, dan ingin tetap sekelas dengan Ani dan Citra. "
+    "Tiket berwarna adalah kelas yang disarankan.")
 with st.container(border=True, key="kartu_contoh"):
-    tampilan.papan(kelas, peserta, hasil, alasan)
-
-st.header("Mau sedekat apa sama temanmu?")
-penjelasan = {
-    "bareng": "Matkul yang sama wajib sekelas. Di graf, simpul kalian digabung jadi satu.",
-    "fleksibel": "Diusahakan sekelas. Kalau satu matkul buntu, kalian berpisah di matkul itu saja.",
-    "terpisah": "Jadwal tiap orang disusun sendiri. Pakai ini juga kalau kamu sendirian.",
-}
-for kolom, (m, teks) in zip(st.columns(3), penjelasan.items()):
-    with kolom.container(border=True, key=f"kartu_{m}", height="stretch"):
-        st.subheader(simpanan.NAMA_MODE[m])
-        st.write(teks)
-st.caption("Aplikasi ini memberi rekomendasi. Pengisian KRS tetap dilakukan di sistem kampus.")
+    tampilan.papan(kelas, hasil)
+st.caption("Data contoh. Nama dosen diambil dari situs Departemen Statistika ITS, tetapi pembagian "
+           "mengajarnya karangan.")

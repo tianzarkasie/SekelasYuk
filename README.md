@@ -1,6 +1,9 @@
-# Sekelas
+# SekelasYuk
 
-Pilih matkul, lalu dapatkan jadwal yang tidak bentrok. Bisa sendirian atau bareng teman, memakai pewarnaan graf secara greedy.
+Jadwal kuliah tanpa bentrok dengan pewarnaan graf secara greedy.
+
+1. **Susun jadwal (tata usaha):** unggah data dosen, matkul, dan kelas. Jadwalnya disusun otomatis.
+2. **Cari kelas (mahasiswa):** pilih matkul sendiri dan matkul teman, lalu dapat saran kelas A sampai D.
 
 ## Menjalankan di laptop
 
@@ -14,21 +17,36 @@ streamlit run app.py
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
-python -m src.uji       # bandingkan metode pada 500 data acak
+python -m src.uji       # uji ulang pada data acak, hasilnya masuk ke data/hasil_uji.json
 ```
+
+## Format data mengajar
+
+Satu baris berarti satu dosen mengajar satu matkul di satu kelas. File CSV atau Excel.
+
+| dosen | matkul | semester | kelas |
+|---|---|---|---|
+| Prof. Purhadi | Aljabar Linier | 1 | B |
+
+Kolom `semester` boleh tidak ada untuk matkul wajib S1 Sains Data ITS.
+Untuk mengganti data bawaan aplikasi, ganti isi `data/mengajar.csv`.
 
 ## Isi folder
 
 | File | Isi |
 |---|---|
 | `app.py` | Pintu masuk dan menu |
-| `halaman/` | Empat halaman aplikasi |
-| `src/logic.py` | Graf konflik, greedy, dan pembanding |
-| `src/data.py` | Membaca dan memeriksa data kelas |
+| `halaman/` | Lima halaman aplikasi |
+| `src/susun.py` | Fitur 1: menyusun jadwal |
+| `src/logic.py` | Fitur 2: mencari kelas |
+| `src/data.py` | Membaca dan memeriksa data |
 | `src/uji.py` | Pengujian data acak |
 | `src/simpanan.py` | Menyimpan isian pengguna |
 | `src/tampilan.py`, `src/gambar.py` | Tampilan dan gambar pixel |
-| `data/` | Contoh kelas dan peserta |
 | `docs/konsep.md` | Konsep lengkap |
 
-Font Jersey 15 dan Plus Jakarta Sans memakai lisensi SIL OFL, lihat folder `static/`.
+## Sumber
+
+- Nama dosen: situs Departemen Statistika ITS. **Pembagian mengajarnya karangan.**
+- Matkul per semester: handbook.its.ac.id, S1 Sains Data.
+- Font Jersey 15 dan Plus Jakarta Sans memakai lisensi SIL OFL, lihat folder `static/`.
