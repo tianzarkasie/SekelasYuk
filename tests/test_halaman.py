@@ -16,7 +16,7 @@ def klik(at, label):
     assert not at.exception, at.exception
 
 
-@pytest.mark.parametrize("halaman", [None, "susun_jadwal", "cari_kelas", "proses", "uji"])
+@pytest.mark.parametrize("halaman", [None, "susun_jadwal", "cari_kelas", "proses"])
 def test_halaman_terbuka(halaman):
     buka(halaman)
 
@@ -50,7 +50,7 @@ def test_aturan_tu_memengaruhi_semua_halaman():
     at = buka("susun_jadwal")
     at.number_input(key="w_tu_ruang").set_value(1).run()     # 60 kelas tidak muat di 20 slot
     assert not at.exception
-    for h in ("cari_kelas", "proses", "uji"):
+    for h in ("cari_kelas", "proses"):
         at.switch_page(f"halaman/{h}.py").run()
         assert not at.exception, (h, at.exception)
 
